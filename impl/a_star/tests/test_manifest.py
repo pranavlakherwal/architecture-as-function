@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from a_star.manifest import scan_repo, validate_manifest
+from a_star.manifest.validator import _main
 
 MINIMAL_OK = {
     "scope": "Test folder for unit tests.",
@@ -119,6 +120,28 @@ def test_unparseable_manifest_flagged(tmp_path: Path):
     result = validate_manifest(tmp_path)
     assert not result.ok
     assert result.violations[0].code == "MANIFEST_PARSE_ERROR"
+
+
+def _run_cli(monkeypatch, *args: str) -> int:
+    monkeypatch.setattr("sys.argv", ["a_star.manifest.validator", *args])
+    return _main()
+
+
+def test_cli_tree_with_no_manifests_fails_loudly(tmp_path: Path, monkeypatch, capsys):
+    (tmp_path / "src").mkdir()
+    code = _run_cli(monkeypatch, str(tmp_path))
+    err = capsys.readouterr().err
+    assert code == 1
+    assert "No manifests found" in err
+    assert str(tmp_path.resolve()) in err
+
+
+def test_cli_tree_with_valid_manifest_passes(tmp_path: Path, monkeypatch, capsys):
+    _write_manifest(tmp_path / "a", MINIMAL_OK)
+    code = _run_cli(monkeypatch, str(tmp_path))
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "All manifests valid (1 folder(s) with manifests)." in out
 
 
 if __name__ == "__main__":
