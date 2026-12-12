@@ -3,8 +3,9 @@
 CI usage:
     python -m a_star.manifest.validator /path/to/repo
 
-Exits non-zero if any violations are found. Designed to drop into pre-commit
-or GitHub Actions.
+Exits non-zero if any violations are found, or if the tree holds no manifest
+at all (a scan that validated nothing is not a pass). Designed to drop into
+pre-commit or GitHub Actions.
 """
 
 from __future__ import annotations
@@ -211,6 +212,10 @@ def _main() -> int:
 
     if n_violations:
         print(f"\n{n_violations} violation(s) found.", file=sys.stderr)
+        return 1
+    if not any(r.manifest_path is not None for r in results):
+        names = ", ".join(MANIFEST_FILE_NAMES)
+        print(f"No manifests found under {args.root.resolve()} (looked for {names}).", file=sys.stderr)
         return 1
     print(f"\nAll manifests valid ({len(results)} folder(s) with manifests).")
     return 0
