@@ -3,7 +3,7 @@
 **Project:** Architecture as a Function. `A*(I, L, K, T) → (A, D)`
 **Repo:** `/Core/Neural/PnotP/architecture-as-function/`
 **Owner:** Pranav Lakherwal
-**Last updated:** 2026-06-12
+**Last updated:** 2026-12-14 (the retracted June α taken out of the headline, the parameter table and the stopping rules; the dated correction notes below are unchanged)
 
 This is the single source of truth for A* research. All historical
 docs (A_STAR_v0.md, A_STAR_v0_2.md, RQ memos) are reference. Status
@@ -15,7 +15,7 @@ and next actions live here.
 
 **Spec version:** v0.2 (closed 2026-05-22 at `A_STAR_v0_2.md`)
 **Empirical phase:** Phase 3c complete (2026-05-25). **DIRECTIONAL.** (Downgraded 2026-06-06 from "PARTIALLY VALIDATED"; 4 of 5 stopping rules pass, but the headline modification law is ahead of its evidence. See "Related work and honest threats" below.)
-**Headline equation result:** α = +8438, 95% CI [+4075, +12802], R² = 0.617. β = +0.209, R² = 0.871.
+**Headline equation result:** the June modification-law headline is retracted (see the corrections below). The storage law stands: β = +0.209, R² = 0.871.
 **Dataset:** 356 v2 rows across 8 ecosystems, 88 single-repo labels, Cohen's κ = 0.881.
 **RQ12d Stage 1 (2026-06-10): α[engine] IS a throughput artifact.** On the consistent 1.0.2 population (5 ecosystems, N∈{1,10,50}), α[engine] ~ throughput(total_prs at N=1) gives **R²=0.9963, slope=7.61, CI [6.76, 8.46]**. The 63.3x per-ecosystem α spread (Phase 3c Rule 3) is not architectural signal; it re-encodes engine PR volume. Do NOT promote α[engine] as an independent constant into v0.3.
 **RQ12d correction (2026-10-02, R.THRU.1): that R² is a sampling identity, not a throughput law.** The regressor is the length of the commit list the miner classified, and its `-n` cap cut that list short: linux 100 of the 16,221 commits in its window, vscode 1,500 of 7,075. Every tenant was classified against the same list, so α = sample size × rate per sampled commit, exactly, on all 5 engines. Against commits recounted from the clones with no cap, α ~ throughput gives **R²=0.018** (slope -0.10, p=0.83, n=5; the recount is a floor on postgres and WordPress). The 63.3x spread (vscode over linux) is 15.0x in sample size times 4.22x in rate. So the reason above (α re-encodes engine PR volume) does not stand. The action does: raw α is counted in a sample the cap set, so it is still not an architectural constant. Source: `impl/bench/results/rq12d_rq14_2026-10-01.{md,json}`.
@@ -41,7 +41,7 @@ and next actions live here.
 | Phase 2 bench | DONE | 2026-05-22 | 88 labels, Cohen's κ = 0.881 |
 | Phase 3a (option a) | FALSIFIED | 2026-05-22 | α = -1.57 (wrong observable) |
 | Phase 3b (option b) | PARTIAL | 2026-05-24 | α = +3746, R² = 0.25, sign correct |
-| Phase 3c (RQ12c) | DIRECTIONAL | 2026-05-25 | α = +8438, R² = 0.617, 4/5 rules (form not yet chosen by data, see RQ14) |
+| Phase 3c (RQ12c) | DIRECTIONAL | 2026-05-25 | α headline retracted (see Current state), 4/5 rules (form not yet chosen by data, see RQ14) |
 | RQ12d Stage 1 | DONE, REASON CORRECTED 2026-10-02 | 2026-06-10 | α~store column R²=0.9963 is the sampling identity (α = sample × rate); α~recounted throughput **R²=0.018**. Raw α still not a constant (R.THRU.1) |
 | RQ14 | DONE | 2026-06-10 | free-power p=0.99, CI [-1.64, 3.63]; AIC/BIC prefer linear; **form undetermined** |
 | β battery (R.ABETA.1) | DONE | 2026-06-11 | **HARDENED**: jackknife 5/5 positive, bootstrap CIs [0.062,0.236]/[0.093,0.217] excl zero, 24-row ablation inert; caveat full-data n=10 fit 0.152 R²=0.58. First headless executor result. |
@@ -67,7 +67,7 @@ and next actions live here.
 | RQ11b | c_privacy 8th axis | CANDIDATE | not promoted yet, needs scoping |
 | RQ12 | Seam cost (two-layer split) | DONE wave 4 | conditional default under R1∨R2∨R3 |
 | RQ12b | PR-mining engine (option b) | DONE Phase 3b | α flipped sign to positive |
-| RQ12c | Classifier + heterogeneity + width | DONE Phase 3c | R² 0.25 → 0.617, 4/5 rules |
+| RQ12c | Classifier + heterogeneity + width | DONE Phase 3c | June α headline retracted, 4/5 rules |
 | RQ12d | Engine-throughput regressor | DONE Stage 1 2026-06-10, reason corrected 2026-10-02 | June R²=0.9963 is α = sample × rate by construction; on recounted throughput R²=0.018. Rule-3 spread is 15.0x miner sample size × 4.22x rate (R.THRU.1) |
 | RQ13 | Folder decay rate | SKELETAL | unblocks c_drift confidence |
 | RQ14 | Functional-form selection: free-power N^p vs linear vs quadratic (AIC/BIC) | DONE 2026-06-10 | p=0.99 CI [-1.64,3.63]; AIC/BIC prefer linear; **form undetermined at n=10** |
@@ -132,7 +132,7 @@ c_loss(N)    ≈ c_loss(1) / N                        # not yet calibrated
 ### Calibrated parameters
 | Parameter | Value | 95% CI | R² | Status |
 |---|---|---|---|---|
-| α (count form) | +8438 | [+4075, +12802] | 0.617 | 4/5 rules pass |
+| α (count form) | retracted as a headline | | | not an architectural constant (R.THRU.1); the classifier eras are in Current state |
 | β | +0.209 | [+0.129, +0.290] | 0.871 | healthy, all rules pass |
 
 ### Per-ecosystem α
@@ -151,7 +151,7 @@ Spread: 63.3x. **RQ12d Stage 1 (2026-06-10) confirmed: α[engine] ~ throughput i
 
 ### Stopping rules (Phase 3c)
 1. α CI excludes zero ✓ PASS
-2. α R² ≥ 0.5 ✓ PASS (0.617)
+2. α R² ≥ 0.5 ✓ PASS (0.546 under classifier 0.2.1, 2026-11-03)
 3. per-eco spread ≤ 3x ✗ FAIL (63.3x, all signs positive)
 4. classifier precision ≥ 0.85 ✓ PASS (1.000 on 45-PR gold)
 5. Cohen's κ ≥ 0.7 ✓ PASS (0.881)
